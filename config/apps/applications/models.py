@@ -1,5 +1,6 @@
 from django.conf import settings
 from django.db import models
+from django.core.validators import FileExtensionValidator
 
 from apps.jobs.models import Job
 
@@ -16,7 +17,7 @@ class Application(models.Model):
 
     job = models.ForeignKey(Job,on_delete=models.CASCADE,related_name="applications",)
     candidate = models.ForeignKey(settings.AUTH_USER_MODEL,on_delete=models.CASCADE,related_name="applications",)
-    resume = models.FileField(upload_to="resumes/",blank=True,null=True,)
+    resume = models.FileField(upload_to="resumes/",validators=[FileExtensionValidator(allowed_extensions=["pdf", "doc", "docx"])],)
     cover_letter = models.TextField(blank=True)
     status = models.CharField(max_length=20,choices=Status.choices,default=Status.APPLIED,)
     recruiter_notes = models.TextField(blank=True)

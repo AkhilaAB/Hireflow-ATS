@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<meta charset="UTF-8">
+<title>Offer Letter</title>
+</head>
+
+<body style="font-family:Arial;background:#f4f4f4;padding:20px;">
+
+<div style="background:white;padding:30px;border-radius:8px;max-width:700px;margin:auto;">
+
+<h2 style="color:green;">Congratulations!</h2>
+
+<p>Dear {{ candidate_name }},</p>
+
+<p>
+
+Congratulations!
+
+We are delighted to offer you the position of
+
+<strong>{{ job_title }}</strong>
+
+at
+
+<strong>{{ company }}</strong>.
+
+</p>
+
+<table cellpadding="8">
+
+<tr>
+<td>Joining Date</td>
+<td>{{ joining_date }}</td>
+</tr>
+
+<tr>
+<td>CTC</td>
+<td>{{ salary }}</td>
+</tr>
+
+<tr>
+<td>Location</td>
+<td>{{ location }}</td>
+</tr>
+
+</table>
+
+<br>
+
+<p>
+
+Please reply to this email to confirm your acceptance.
+
+</p>
+
+<p>
+
+Regards,
+
+<br>
+
+HR Team
+
+</p>
+
+</div>
+
+</body>
+
+</html>

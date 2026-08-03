@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path,include
+from django.conf.urls.static import static
+from django.conf import settings
 
 
 urlpatterns = [
@@ -25,5 +27,8 @@ urlpatterns = [
     path("api/v1/jobs/", include("apps.jobs.urls")),
     path("api/v1/applications/",include("apps.applications.urls")),
     path("api/v1/interviews/",include("apps.interviews.urls")),
+    path("api/v1/dashboard/",include("apps.dashboard.urls")),
     
 ]
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL,document_root=settings.MEDIA_ROOT,)

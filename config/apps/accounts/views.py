@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from .serializers import *
+from apps.common.services.email_service import EmailService
 
 
 class LoginView(TokenObtainPairView):
@@ -52,7 +53,31 @@ class ForgotPasswordView(APIView):
 
 
 class RegisterView(generics.CreateAPIView):
+
+    queryset = User.objects.all()
     serializer_class = RegisterSerializer
+
+    def create(self, request, *args, **kwargs):
+
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        user = serializer.save()
+
+        EmailService.send_html_email(
+            subject="Welcome to ATS",
+            template_name="emails/welcome.html",
+            context={
+                "first_name": user.first_name,
+            },
+            recipients=[
+                user.email,
+            ],
+        )
+
+        return Response({"message": "User registered successfully."},status=status.HTTP_201_CREATED,)
+
+
 
 class MeView(APIView):
     permission_classes=[IsAuthenticated]

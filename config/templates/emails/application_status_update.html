@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <title>Application Status Update</title>
+</head>
+
+<body style="margin:0;padding:30px;background:#f4f4f4;font-family:Arial,Helvetica,sans-serif;">
+
+<div style="max-width:650px;margin:auto;background:#ffffff;border-radius:10px;padding:35px;">
+
+    <h2 style="color:#2563eb;">
+        Application Status Updated
+    </h2>
+
+    <p>Hello <strong>{{ candidate_name }}</strong>,</p>
+
+    <p>
+        Your application status has been updated.
+    </p>
+
+    <table style="width:100%;border-collapse:collapse;margin-top:20px;">
+
+        <tr>
+            <td style="padding:10px;"><strong>Company</strong></td>
+            <td style="padding:10px;">{{ company }}</td>
+        </tr>
+
+        <tr style="background:#f8f8f8;">
+            <td style="padding:10px;"><strong>Position</strong></td>
+            <td style="padding:10px;">{{ job_title }}</td>
+        </tr>
+
+        <tr>
+            <td style="padding:10px;"><strong>Current Status</strong></td>
+            <td style="padding:10px;">
+                <strong>{{ status }}</strong>
+            </td>
+        </tr>
+
+    </table>
+
+    {% if recruiter_notes %}
+
+    <h3>Recruiter Notes</h3>
+
+    <div style="background:#f8f8f8;padding:15px;border-left:4px solid #2563eb;">
+        {{ recruiter_notes }}
+    </div>
+
+    {% endif %}
+
+    <br>
+
+    <p>
+        Thank you for your interest in joining
+        <strong>{{ company }}</strong>.
+    </p>
+
+    <p>
+        Regards,<br>
+        ATS Recruitment Team
+    </p>
+
+</div>
+
+</body>
+</html>

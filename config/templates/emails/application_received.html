@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Application Submitted</title>
+</head>
+
+<body style="font-family:Arial;background:#f5f5f5;padding:20px;">
+
+<div style="max-width:600px;margin:auto;background:white;padding:30px;border-radius:8px;">
+
+<h2 style="color:green;">Application Submitted Successfully</h2>
+
+<p>Hello {{ candidate_name }},</p>
+
+<p>
+Your application has been received successfully.
+</p>
+
+<table cellpadding="8">
+
+<tr>
+<td><strong>Company</strong></td>
+<td>{{ company }}</td>
+</tr>
+
+<tr>
+<td><strong>Job</strong></td>
+<td>{{ job_title }}</td>
+</tr>
+
+<tr>
+<td><strong>Applied On</strong></td>
+<td>{{ applied_date }}</td>
+</tr>
+
+</table>
+
+<br>
+
+<p>
+Our recruitment team will review your profile.
+</p>
+
+<p>Best Wishes,<br>ATS Team</p>
+
+</div>
+
+</body>
+</html>
