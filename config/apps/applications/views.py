@@ -2,7 +2,7 @@ from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 
-from config.apps.common.services.email_service import EmailService
+from apps.common.services.email_service import EmailService
 
 from .models import Application
 from .serializers import ApplicationSerializer
@@ -45,17 +45,48 @@ class ApplicationViewSet(viewsets.ModelViewSet):
 
     def perform_update(self, serializer):
 
+        old_status = self.get_object().status
+
         application = serializer.save()
 
-        EmailService.send_html_email(
-            subject="Application Status Updated",
-            template_name="emails/application_status_update.html",
-            context={
-                "candidate_name": application.candidate.first_name,
-                "company": application.job.company.name,
-                "job_title": application.job.title,
-                "status": application.get_status_display(),
-                "recruiter_notes": application.recruiter_notes,
-            },
-            recipients=[application.candidate.email],
-        )
+        if old_status != application.status:
+
+            EmailService.send_html_email(
+                subject="Application Status Updated",
+                template_name="emails/application_status_update.html",
+                context={
+                    "candidate_name": application.candidate.first_name,
+                    "company": application.job.company.name,
+                    "job_title": application.job.title,
+                    "status": application.get_status_display(),
+                    "recruiter_notes": application.recruiter_notes,
+                },
+                recipients=[application.candidate.email],
+            )
+        if application.status == Application.Status.OFFERED:
+
+            EmailService.send_html_email(
+                subject="Offer Letter",
+                template_name="emails/offer_letter.html",
+                context={
+                    "candidate_name": application.candidate.first_name,
+                    "company": application.job.company.name,
+                    "job_title": application.job.title,
+                    "joining_date": "15-Aug-2026",
+                    "salary": "8 LPA",
+                    "location": application.job.location,
+                },
+                recipients=[application.candidate.email],
+            )
+        if application.status == Application.Status.REJECTED:
+
+            EmailService.send_html_email(
+                subject="Application Update",
+                template_name="emails/rejection.html",
+                context={
+                    "candidate_name": application.candidate.first_name,
+                    "company": application.job.company.name,
+                    "job_title": application.job.title,
+                },
+                recipients=[application.candidate.email],
+            )

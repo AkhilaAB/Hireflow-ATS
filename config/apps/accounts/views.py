@@ -35,22 +35,38 @@ class ChangePasswordView(APIView):
         return Response({"message":"Password changed successfully"},status=status.HTTP_200_OK)
 
 class ForgotPasswordView(APIView):
+
     def post(self, request):
         serializer = ForgotPasswordSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
+
         email = serializer.validated_data["email"]
         user = User.objects.get(email=email)
+
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         token = PasswordResetTokenGenerator().make_token(user)
+
         reset_link = (f"http://localhost:3000/reset-password/{uid}/{token}/")
-        print("=" * 50)
-        print("Password Reset Link")
-        print(reset_link)
-        print("=" * 50)
 
-        return Response({"message": "Password reset link generated."},status=status.HTTP_200_OK,)
+        # Send Email
+        EmailService.send_html_email(
+            subject="Reset Your Password",
+            template_name="emails/password_reset.html",
+            context={
+                "first_name": user.first_name,
+                "reset_link": reset_link,
+            },
+            recipients=[user.email],
+        )
 
+        return Response({"message": "Password reset email has been sent successfully."},status=status.HTTP_200_OK,)
 
+class ResetPasswordView(APIView):
+    def post(self, request):
+        serializer = ResetPasswordSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response({"message": "Password reset successfully."},status=status.HTTP_200_OK,)
 
 class RegisterView(generics.CreateAPIView):
 
@@ -61,23 +77,51 @@ class RegisterView(generics.CreateAPIView):
 
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-
         user = serializer.save()
 
+        # Welcome Email
         EmailService.send_html_email(
             subject="Welcome to ATS",
             template_name="emails/welcome.html",
             context={
                 "first_name": user.first_name,
             },
-            recipients=[
-                user.email,
-            ],
+            recipients=[user.email],
         )
 
-        return Response({"message": "User registered successfully."},status=status.HTTP_201_CREATED,)
+        # Generate verification link
+        uid = urlsafe_base64_encode(force_bytes(user.pk))
+        token = PasswordResetTokenGenerator().make_token(user)
+        verification_link = (f"http://localhost:3000/verify-email/{uid}/{token}/")
 
+        # Email Verification
+        EmailService.send_html_email(
+            subject="Verify Your Email",
+            template_name="emails/email_verification.html",
+            context={
+                "first_name": user.first_name,
+                "verification_link": verification_link,
+            },
+            recipients=[user.email],
+        )
 
+        return Response({"message": ("User registered successfully. ""Please check your email to verify your account.")},status=status.HTTP_201_CREATED,)
+            
+class VerifyEmailView(APIView):
+
+    def post(self, request):
+
+        serializer = VerifyEmailSerializer(
+            data=request.data
+)
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+        serializer.save()
+
+        return Response({"message": "Email verified successfully."})
 
 class MeView(APIView):
     permission_classes=[IsAuthenticated]

@@ -2,6 +2,9 @@ from rest_framework import serializers
 from django.contrib.auth.password_validation import validate_password
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.tokens import RefreshToken
+from django.contrib.auth.tokens import PasswordResetTokenGenerator
+from django.utils.encoding import force_str
+from django.utils.http import urlsafe_base64_decode
 from django.contrib.auth import get_user_model
 from .models import User
 
@@ -21,7 +24,8 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         data = super().validate(attrs)
-
+        if not self.user.is_verified:
+            raise serializers.ValidationError({"detail": "Please verify your email before logging in."})
         data["user"] = {
             "id": self.user.id,
             "username": self.user.username,
@@ -80,3 +84,71 @@ class ForgotPasswordSerializer(serializers.Serializer):
         if not User.objects.filter(email=value).exists():
             raise serializers.ValidationError("No user found with this email.")
         return value
+
+class ResetPasswordSerializer(serializers.Serializer):
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    new_password = serializers.CharField(write_only=True)
+    confirm_password = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+
+        if attrs["new_password"] != attrs["confirm_password"]:
+            raise serializers.ValidationError(
+                {"confirm_password": "Passwords do not match."}
+            )
+
+        try:
+            uid = force_str(urlsafe_base64_decode(attrs["uid"]))
+            user = User.objects.get(pk=uid)
+        except (TypeError, ValueError, OverflowError, User.DoesNotExist):
+            raise serializers.ValidationError(
+                {"uid": "Invalid reset link."}
+            )
+
+        if not PasswordResetTokenGenerator().check_token(
+            user,
+            attrs["token"],
+        ):
+            raise serializers.ValidationError(
+                {"token": "Invalid or expired token."}
+            )
+
+        attrs["user"] = user
+        return attrs
+
+    def save(self):
+        user = self.validated_data["user"]
+        user.set_password(self.validated_data["new_password"])
+        user.save()
+        return user
+
+class VerifyEmailSerializer(serializers.Serializer):
+
+    uid = serializers.CharField()
+
+    token = serializers.CharField()
+
+    def save(self):
+
+        uid = force_str(
+            urlsafe_base64_decode(
+                self.validated_data["uid"]
+            )
+        )
+
+        user = User.objects.get(pk=uid)
+
+        if not PasswordResetTokenGenerator().check_token(
+            user,
+            self.validated_data["token"],
+        ):
+            raise serializers.ValidationError(
+                "Invalid verification link."
+            )
+
+        user.is_verified = True
+
+        user.save()
+
+        return user

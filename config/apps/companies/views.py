@@ -6,7 +6,7 @@ from rest_framework import filters
 from .models import Company
 from .serializers import CompanySerializer
 from .permissions import IsRecruiterOrAdmin,IsCompanyOwnerOrAdmin
-from config.apps.common.pagination import StandardResultsSetPagination
+from apps.common.pagination import StandardResultsSetPagination
 
 
 class CompanyViewSet(viewsets.ModelViewSet):
